@@ -1,0 +1,23 @@
+{
+  "selection_count": 28,
+  "row_count": 28,
+  "null_trade_values": 0,
+  "duplicate_business_grain": 0,
+  "unmatched_or_inconsistent_bilateral_rows": 0,
+  "revision_by_year": {
+    "2018": "H5",
+    "2019": "H5",
+    "2020": "H5",
+    "2021": "H5",
+    "2022": "H6",
+    "2023": "H6",
+    "2024": "H6"
+  },
+  "limitations": [
+    "Selected reporters and HS 848620 only; no global market-share claim",
+    "H5 to H6 revision break between 2021 and 2022; cross-break growth suppressed",
+    "World is an UNSD aggregate; bilateral China records are directly reported",
+    "Current USD trade values are not corporate revenue or unit shipments",
+    "No independent national-source numeric reconciliation"
+  ]
+}

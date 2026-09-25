@@ -1,0 +1,38 @@
+{
+  "endpoint": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+  "params": {
+    "reporterCode": "392",
+    "partnerCode": "0",
+    "period": "2021",
+    "cmdCode": "848620",
+    "flowCode": "X",
+    "partner2Code": "0",
+    "customsCode": "C00",
+    "motCode": "0",
+    "maxRecords": 500,
+    "breakdownMode": "classic",
+    "includeDesc": "true",
+    "countOnly": "false"
+  },
+  "started_at_utc": "2026-09-25T14:40:10.612010+00:00",
+  "attempt": 1,
+  "config": {
+    "reporter_code": 392,
+    "partner_code": 0,
+    "year": 2021,
+    "commodity_code": "848620",
+    "flow_code": "X",
+    "classification": "HS",
+    "max_records": 500,
+    "connect_timeout": 10,
+    "read_timeout": 45,
+    "max_attempts": 3
+  },
+  "downloaded_at_utc": "2026-09-25T14:40:11.481800+00:00",
+  "source_url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=392&partnerCode=0&period=2021&cmdCode=848620&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&maxRecords=500&breakdownMode=classic&includeDesc=true&countOnly=false",
+  "http_status": 200,
+  "sha256": "eb66fe7f50b5f6cd1589067f09d28f9793818030f03adefacaaff3e317a334d6",
+  "content_type": "application/json; charset=utf-8",
+  "retry_after": null,
+  "body_file": "trade_attempt_1.body"
+}

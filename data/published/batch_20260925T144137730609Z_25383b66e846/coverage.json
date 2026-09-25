@@ -1,0 +1,254 @@
+{
+  "scope": {
+    "years": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "reporters": [
+      528,
+      392
+    ],
+    "partners": [
+      0,
+      156
+    ],
+    "hs_codes": [
+      "848620"
+    ]
+  },
+  "expected_selections": 28,
+  "observed": 28,
+  "unavailable": 0,
+  "not_collected": 0,
+  "selections": [
+    {
+      "year": 2018,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143702457418Z_bba983da145a"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143708551457Z_f882c9823c19"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143724780521Z_f77af00342dd"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143745728001Z_143590a7e539"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143752783038Z_431864239a5d"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143759478136Z_f8d90d9ab3c0"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143805808899Z_22dc0186b548"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143812978438Z_81522d2f7002"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143819648509Z_3f3f392347f5"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143826141435Z_7afc08f612b8"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143833005689Z_7573c37b3427"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143840355379Z_4583f14b5618"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T143846756206Z_b84acf0bfcf9"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144003226589Z_5bfcfb5c157a"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144010610890Z_e95a3e5ecf29"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144017212893Z_5c19c95d6d4d"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144023911998Z_0209b67df239"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144030796271Z_f5ad19a07ec9"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144037514390Z_f7eea32a5b8e"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144044349616Z_1cd7350a767f"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144052066645Z_6201f5eebb65"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144058502512Z_7dca15ffa3fe"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144107148529Z_ccdcf3abbebb"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144113619285Z_b0d815202cf1"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 528,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260911T174609215933Z_de1e05fce28e"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 528,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144121803743Z_bb77e8dca36a"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 392,
+      "partner_code": 0,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144128573910Z_da02ad04ccb3"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 392,
+      "partner_code": 156,
+      "hs_code": "848620",
+      "status": "observed",
+      "snapshot": "20260925T144134531338Z_b9f978389a19"
+    }
+  ]
+}
