@@ -25,7 +25,7 @@ QUERIES = (
 
 # As on the 3D page: blue is the selling side, red is China as a buyer, grey is for comparison.
 BLUE, RED, LIGHT, MID, DARK = "#2f9fd8", "#f0563f", "#d9dbde", "#8d9097", "#4b4e54"
-TEXT, SOFT = "#d3d5d9", "#b3b6bb"
+TEXT = "#d3d5d9"
 TAIWAN = "Taiwan*"
 SHORT_NAMES = {
     "Rep. of Korea": "South Korea",

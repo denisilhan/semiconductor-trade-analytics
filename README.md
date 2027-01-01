@@ -96,5 +96,5 @@ More in [methodology](docs/methodology.md), [decisions](docs/decisions.md) and [
 | `sql/` | Analysis queries |
 | `app.py` | Streamlit report |
 | `web/` | 3D globe page |
-| `notebooks/` | Early exploration, not part of the pipeline |
+| `notebooks/` | The first one-record test, kept as history |
 | `tests/` | Offline tests |

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "semiconductor-intelligence"
 version = "0.1.0"
-description = "Global semiconductor equipment market and supply-chain intelligence project"
+description = "Where chip-making machines go, 2018–2025: UN Comtrade pipeline, SQL analysis, Streamlit report and 3D globe"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
@@ -18,8 +18,6 @@ dependencies = [
 [project.optional-dependencies]
 app = ["altair>=5", "streamlit>=1.64,<2"]
 dev = [
-    "ipykernel>=6.29",
-    "jupyterlab>=4.3",
     "pytest>=8.3",
     "ruff>=0.9",
 ]

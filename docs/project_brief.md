@@ -27,7 +27,7 @@ These machines print circuit patterns on silicon wafers, add thin layers of mate
 2. Archive the original response with a checksum.
 3. Check the records, including that partner countries add up to the World total.
 4. Store clean tables in Parquet and query them with DuckDB SQL.
-5. Publish only if every quality check passes, then show the result in the Streamlit app.
+5. Publish only if every quality check passes, then show the result in the Streamlit report and on the 3D globe page.
 
 ## What it does not claim
 
