@@ -2,6 +2,8 @@
 
 Where chip-making machines go, 2018–2025
 
+**[Open the interactive 3D globe](https://denisilhan.github.io/semiconductor-trade-analytics/)** (runs in the browser, nothing to install)
+
 Everyone talks about chips. This project follows the machines that make them, because they hint at where future chips can be made.
 
 ![Report overview: who bought and who sold chip-making machines](docs/images/report.png)
@@ -48,7 +50,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-For the 3D page, open `web/index.html` in a browser.
+The 3D page is [online](https://denisilhan.github.io/semiconductor-trade-analytics/). To open your own copy, double-click `web/index.html`.
 
 To rebuild the data from the saved responses, without using the API:
 
