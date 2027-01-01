@@ -48,3 +48,29 @@
 - **Rationale:** All 28 narrowly partitioned selections passed independent count checks. This panel supports valid selected-exporter and China-exposure analyses without claiming a global matrix. It is reproducible on a fresh clone.
 - **Methodological boundary:** H5 is returned through 2021 and H6 from 2022; suppress cross-revision YoY growth. World is an UNSD aggregate, China is bilateral. No full-partner HHI, product mix, company-revenue comparison, or causal attribution is claimed.
 - **Future work:** Reconcile national values, verify H5/H6 concordance, and expand reporters/products/partners only with complete coverage and a suitable API access strategy.
+
+## ADR-007: All-partner panel and per-year shares
+
+- **Status:** Accepted; extends ADR-006.
+- **Date:** 2026-12-30
+- **Decision:** Collect every partner for the Netherlands, Japan, the United States and the Republic of Korea, 2018-2025, HS 848620 exports, with `config/panel.json`. One request without `partnerCode` returns the World row and all partner rows for one reporter and year. The 2018-2024 two-exporter panel stays in the repository and can still be rebuilt with `config/mvp.json`.
+- **Rationale:** Two partners could not show where equipment goes. The full list needs the same two calls per reporter and year, and allows a stronger check: partner rows must add up to the World row or publication fails.
+- **Shares:** A missing exporter blanks that year's share of selected exporters but keeps the observed values. Previously the whole year disappeared for every exporter.
+- **Taiwan:** Comtrade uses code 490, "Other Asia, nes". It is shown as "Taiwan (Other Asia, nes)" because the code can also hold Asian trade without a stated country.
+- **Unchanged:** Growth stays empty across H5 to H6. The published HS2022/HS2017 correlation table lists no change for 8486, which suggests the scope is stable, but this is not yet treated as confirmation.
+
+## ADR-008: China's import records and export control dates
+
+- **Status:** Accepted; extends ADR-007.
+- **Date:** 2026-12-30
+- **Decision:** Add China's HS 848620 imports from every origin, 2018-2025, as a second panel in `config/panel.json`. Exports and imports share one published batch and are separated by `flowCode`. Keep sourced export control dates in `data/reference/export_controls.csv`.
+- **Rationale:** Export records from four countries cannot show what China buys elsewhere. China's own records can.
+- **Boundary:** Comtrade metadata lists China's import partner as "Origin" (checked for 2018, 2020, 2022, 2024 and 2025). A rise from Singapore or Malaysia therefore points to production there. It is not evidence of rerouting.
+- **Never add the two flows:** they describe the same trade from two sides. `china_mirror.sql` compares them. For 2025 the sides disagree on the Netherlands: Dutch records fall, Chinese records rise.
+
+## ADR-009: Retire the one-selection pilot
+
+- **Status:** Accepted; retires the pilot commands from ADR-004 and ADR-005.
+- **Date:** 2026-12-31
+- **Decision:** Remove the pilot commands (`run`, `replay`), configuration, SQL and documents. The batch covers the same path: it archives, validates and rebuilds every selection offline.
+- **Unchanged:** Immutable raw evidence, count checks, checksums and strict validation. The raw pilot responses stay in `data/raw/`, and the removed files stay in the Git history.

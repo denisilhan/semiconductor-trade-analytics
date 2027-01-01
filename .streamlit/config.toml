@@ -1,0 +1,22 @@
+# Same colours and font as the 3D page in web/.
+[theme]
+base = "dark"
+primaryColor = "#f5f5f6"
+backgroundColor = "#0e0f11"
+secondaryBackgroundColor = "#1c1e21"
+textColor = "#f5f5f6"
+borderColor = "#34363a"
+linkColor = "#f5f5f6"
+font = "'Inter Tight':https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap, 'Segoe UI', sans-serif"
+baseFontSize = 17
+baseRadius = "10px"
+headingFontWeights = 600
+headingFontSizes = ["3rem", "1.9rem", "1.4rem"]
+metricValueFontSize = "2.4rem"
+metricValueFontWeight = 600
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

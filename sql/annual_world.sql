@@ -1,5 +1,6 @@
--- Two selected exporters only. World records are already totals.
--- Require both reporters and one actual HS revision per year.
+-- One row per exporter, year and product. World records are already totals.
+-- A missing exporter blanks that year's share for everyone; it never hides the
+-- values that were observed.
 WITH world AS (
     SELECT refYear AS year, reporterCode AS reporter_code,
            reporterDesc AS reporter, cmdCode AS hs_code,
@@ -9,33 +10,29 @@ WITH world AS (
     FROM fact_trade
     WHERE partnerCode = 0 AND flowCode = 'X' AND primaryValue IS NOT NULL
 ),
-complete_years AS (
-    SELECT c.year, c.hs_code
-    FROM selection_coverage c
-    WHERE c.partner_code = 0
-    GROUP BY c.year, c.hs_code
-    HAVING bool_and(c.status = 'observed')
-       AND count(*) = (SELECT count(DISTINCT reporter_code)
-                       FROM selection_coverage WHERE partner_code = 0)
-       AND count(*) = (SELECT count(*) FROM world w
-                       WHERE w.year = c.year AND w.hs_code = c.hs_code)
-       AND 1 = (SELECT count(DISTINCT hs_revision) FROM world w
-                WHERE w.year = c.year AND w.hs_code = c.hs_code)
+panel AS (
+    SELECT hs_code, count(DISTINCT reporter_code) AS exporters
+    FROM selection_coverage
+    WHERE flow_code = 'X'
+    GROUP BY hs_code
 ),
-shares AS (
-    SELECT w.*,
-           sum(trade_value_usd) OVER (PARTITION BY year, hs_code) AS selected_exporters_usd
-    FROM world w
-    JOIN complete_years c USING (year, hs_code)
+year_totals AS (
+    -- The share needs every configured exporter and one HS revision in that year.
+    SELECT w.year, w.hs_code,
+           CASE WHEN count(*) = any_value(p.exporters)
+                 AND count(DISTINCT w.hs_revision) = 1
+                THEN sum(w.trade_value_usd)
+           END AS selected_exporters_usd
+    FROM world w JOIN panel p USING (hs_code)
+    GROUP BY w.year, w.hs_code
 ),
 lagged AS (
-    SELECT *,
-           lag(year) OVER (PARTITION BY reporter_code, hs_code ORDER BY year) AS prior_year,
-           lag(hs_revision) OVER (PARTITION BY reporter_code, hs_code ORDER BY year)
-               AS prior_revision,
-           lag(trade_value_usd) OVER (PARTITION BY reporter_code, hs_code ORDER BY year)
-               AS prior_value
-    FROM shares
+    SELECT w.*, t.selected_exporters_usd,
+           lag(year) OVER exporter AS prior_year,
+           lag(hs_revision) OVER exporter AS prior_revision,
+           lag(trade_value_usd) OVER exporter AS prior_value
+    FROM world w JOIN year_totals t USING (year, hs_code)
+    WINDOW exporter AS (PARTITION BY reporter_code, hs_code ORDER BY year)
 )
 SELECT year, reporter_code, reporter, hs_code, hs_revision, trade_value_usd,
        trade_value_usd / nullif(selected_exporters_usd, 0) AS share_of_selected_exporters,
@@ -44,4 +41,4 @@ SELECT year, reporter_code, reporter, hs_code, hs_revision, trade_value_usd,
        END AS yoy_growth_same_revision,
        is_reported, is_aggregate
 FROM lagged
-ORDER BY year, reporter_code;
+ORDER BY year, reporter_code, hs_code;

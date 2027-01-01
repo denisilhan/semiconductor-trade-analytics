@@ -1,0 +1,12 @@
+{
+  "reporter_code": 410,
+  "partner_code": null,
+  "year": 2020,
+  "commodity_code": "848620",
+  "flow_code": "X",
+  "classification": "HS",
+  "max_records": 500,
+  "connect_timeout": 10,
+  "read_timeout": 45,
+  "max_attempts": 3
+}

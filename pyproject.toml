@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-app = ["streamlit>=1.40,<2"]
+app = ["altair>=5", "streamlit>=1.64,<2"]
 dev = [
     "ipykernel>=6.29",
     "jupyterlab>=4.3",

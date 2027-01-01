@@ -1,4 +1,4 @@
-"""Bounded, auditable ingestion of one annual HS6 Comtrade selection."""
+"""Bounded, auditable ingestion of annual HS6 Comtrade selections."""
 
 from __future__ import annotations
 
@@ -21,8 +21,10 @@ class PipelineError(ValueError):
 
 @dataclass(frozen=True)
 class Query:
+    """One reporter, year and product; partner_code=None requests every partner."""
+
     reporter_code: int = 528
-    partner_code: int = 0
+    partner_code: int | None = 0
     year: int = 2024
     commodity_code: str = "848620"
     flow_code: str = "X"
@@ -36,11 +38,13 @@ class Query:
         for name, low, high in [
             ("reporter_code", 1, 999),
             ("partner_code", 0, 999),
-            ("year", 2007, 2024),
+            ("year", 2007, 2025),
             ("max_records", 2, 500),
             ("max_attempts", 1, 5),
         ]:
             value = getattr(self, name)
+            if name == "partner_code" and value is None:
+                continue
             if type(value) is not int or not low <= value <= high:
                 raise PipelineError(f"Invalid {name}: expected integer {low}..{high}")
         if (
@@ -63,7 +67,7 @@ class Query:
         return f"https://comtradeapi.un.org/public/v1/preview/C/A/{self.classification}"
 
     def params(self, *, count_only=False):
-        return {
+        params = {
             "reporterCode": str(self.reporter_code),
             "partnerCode": str(self.partner_code),
             "period": str(self.year),
@@ -77,6 +81,9 @@ class Query:
             "includeDesc": "true",
             "countOnly": str(count_only).lower(),
         }
+        if self.partner_code is None:
+            del params["partnerCode"]  # Omitting the filter returns World plus every partner.
+        return params
 
 
 def write_json(path, value):

@@ -1,0 +1,137 @@
+partner_code,iso3,name,lat,lon
+533,ABW,Aruba,12.52,-69.98
+4,AFG,Afghanistan,33.82,65.93
+24,AGO,Angola,-12.31,17.56
+660,AIA,Anguilla,18.22,-63.07
+784,ARE,United Arab Emirates,23.90,54.30
+32,ARG,Argentina,-34.54,-64.75
+51,ARM,Armenia,40.29,44.94
+28,ATG,Antigua & Barbuda,17.08,-61.79
+36,AUS,Australia,-25.63,134.21
+40,AUT,Austria,47.59,14.11
+56,BEL,Belgium,50.64,4.65
+50,BGD,Bangladesh,23.89,90.23
+100,BGR,Bulgaria,42.77,25.21
+48,BHR,Bahrain,26.04,50.54
+44,BHS,Bahamas,24.70,-78.04
+70,BIH,Bosnia & Herzegovina,44.17,17.77
+112,BLR,Belarus,53.52,28.02
+84,BLZ,Belize,17.19,-88.72
+60,BMU,Bermuda,32.31,-64.76
+68,BOL,Bolivia,-16.68,-64.70
+76,BRA,Brazil,-10.69,-53.24
+52,BRB,Barbados,13.18,-59.56
+124,CAN,Canada,58.59,-99.00
+757,CHE,Switzerland,46.80,8.21
+152,CHL,Chile,-34.36,-70.95
+156,CHN,China,34.00,108.00
+384,CIV,Côte d’Ivoire,7.63,-5.57
+170,COL,Colombia,3.90,-73.08
+188,CRI,Costa Rica,9.98,-84.19
+531,CUW,Curaçao,12.20,-68.97
+136,CYM,Cayman Islands,19.32,-81.29
+196,CYP,Cyprus,34.92,33.01
+203,CZE,Czechia,49.74,15.32
+276,DEU,Germany,51.03,10.35
+212,DMA,Dominica,15.44,-61.36
+208,DNK,Denmark,56.23,9.35
+214,DOM,Dominican Republic,18.90,-70.51
+12,DZA,Algeria,28.06,2.63
+218,ECU,Ecuador,-1.44,-78.39
+818,EGY,Egypt,26.46,29.88
+724,ESP,Spain,40.37,-3.57
+233,EST,Estonia,58.68,25.84
+231,ETH,Ethiopia,8.61,39.61
+246,FIN,Finland,64.26,26.21
+251,FRA,France,46.57,2.46
+826,GBR,United Kingdom,53.83,-2.41
+288,GHA,Ghana,7.95,-1.22
+300,GRC,Greece,39.46,22.57
+308,GRD,Grenada,12.12,-61.68
+320,GTM,Guatemala,15.69,-90.37
+328,GUY,Guyana,4.79,-58.98
+344,HKG,Hong Kong,22.44,114.14
+340,HND,Honduras,14.83,-86.62
+191,HRV,Croatia,45.16,16.42
+332,HTI,Haiti,18.93,-72.68
+348,HUN,Hungary,47.17,19.38
+360,IDN,Indonesia,-0.19,114.01
+699,IND,India,22.80,79.53
+86,IOT,British Indian Ocean Territory,-7.33,72.45
+372,IRL,Ireland,53.16,-8.14
+364,IRN,Iran,32.53,54.44
+368,IRQ,Iraq,33.01,43.77
+352,ISL,Iceland,65.00,-18.58
+376,ISR,Israel,31.45,35.00
+380,ITA,Italy,43.49,12.30
+388,JAM,Jamaica,18.16,-77.31
+400,JOR,Jordan,31.24,36.76
+392,JPN,Japan,36.20,138.20
+398,KAZ,Kazakhstan,48.36,67.25
+404,KEN,Kenya,0.60,37.80
+417,KGZ,Kyrgyzstan,41.47,74.51
+116,KHM,Cambodia,12.72,104.91
+659,KNA,St. Kitts & Nevis,17.33,-62.75
+410,KOR,South Korea,36.40,127.80
+414,KWT,Kuwait,29.32,47.56
+418,LAO,Laos,18.49,103.78
+422,LBN,Lebanon,33.92,35.88
+662,LCA,St. Lucia,13.89,-60.97
+144,LKA,Sri Lanka,7.61,80.70
+440,LTU,Lithuania,55.32,23.90
+442,LUX,Luxembourg,49.77,6.07
+428,LVA,Latvia,56.86,24.92
+446,MAC,Macao,22.22,113.51
+504,MAR,Morocco,29.77,-8.73
+484,MEX,Mexico,23.92,-102.15
+807,MKD,North Macedonia,41.60,21.68
+470,MLT,Malta,35.89,14.44
+104,MMR,Myanmar,21.15,96.49
+454,MWI,Malawi,-13.21,34.28
+458,MYS,Malaysia,3.90,102.00
+516,NAM,Namibia,-22.07,17.20
+562,NER,Niger,17.41,9.33
+566,NGA,Nigeria,9.59,8.08
+558,NIC,Nicaragua,12.85,-85.03
+528,NLD,Netherlands,52.20,5.30
+579,NOR,Norway,63.79,12.16
+554,NZL,New Zealand,-43.95,170.61
+512,OMN,Oman,20.56,56.06
+586,PAK,Pakistan,29.88,69.17
+591,PAN,Panama,8.53,-80.11
+604,PER,Peru,-9.11,-74.42
+608,PHL,Philippines,15.95,121.42
+616,POL,Poland,52.11,19.42
+620,PRT,Portugal,39.65,-7.98
+600,PRY,Paraguay,-23.21,-58.44
+258,PYF,French Polynesia,-17.66,-149.42
+634,QAT,Qatar,25.30,51.18
+642,ROU,Romania,45.85,24.98
+643,RUS,Russia,65.89,95.53
+490,S19,Taiwan,23.70,121.00
+682,SAU,Saudi Arabia,24.09,44.67
+729,SDN,Sudan,15.97,29.91
+686,SEN,Senegal,14.36,-14.47
+702,SGP,Singapore,1.35,103.80
+222,SLV,El Salvador,13.74,-88.87
+688,SRB,Serbia,44.21,20.81
+740,SUR,Suriname,4.13,-55.91
+703,SVK,Slovakia,48.71,19.47
+705,SVN,Slovenia,46.12,14.80
+752,SWE,Sweden,62.43,16.25
+748,SWZ,Eswatini,-26.56,31.48
+534,SXM,Sint Maarten,18.05,-63.06
+764,THA,Thailand,15.10,101.00
+780,TTO,Trinidad & Tobago,10.42,-61.29
+788,TUN,Tunisia,34.09,9.55
+792,TUR,Türkiye,39.06,35.41
+834,TZA,Tanzania,-6.27,34.79
+804,UKR,Ukraine,49.20,31.32
+858,URY,Uruguay,-32.79,-56.03
+842,USA,United States,39.00,-98.00
+860,UZB,Uzbekistan,41.78,63.29
+670,VCT,St. Vincent & Grenadines,13.25,-61.20
+862,VEN,Venezuela,7.12,-66.18
+92,VGB,British Virgin Islands,18.42,-64.62
+704,VNM,Vietnam,16.55,106.35
+710,ZAF,South Africa,-28.97,25.19

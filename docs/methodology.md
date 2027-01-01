@@ -1,35 +1,49 @@
-# MVP methodology
+# Methodology
 
-## Source, scope, and grain
+## Source and scope
 
-Source: [UN Comtrade public preview API](https://comtradeapi.un.org/public/v1/preview/C/A/HS), annual merchandise trade. Each configured request selects one reporter, partner, year, six-digit commodity, Export (X), secondary partner 0, customs total C00, mode of transport total 0, and classic breakdown. The separate count-only request must agree with the returned record count and remain below the 500-record preview cap. There is no pagination or claim that preview is suitable for a global extraction.
+Source: [UN Comtrade public preview API](https://comtradeapi.un.org/public/v1/preview/C/A/HS), annual merchandise trade, HS 848620, 2018–2025. `config/panel.json` holds two panels:
 
-The MVP config is `config/mvp.json`: 2018–2024, reporters Netherlands (528) and Japan (392), partners World (0) and China (156), HS 848620. Each of the 28 selections yielded one validated row. This is a selected panel, not a complete trade universe. The original Netherlands 2024 pilot and its tests remain intact.
+| Panel | Declared by | Partners | Selections |
+|---|---|---|---|
+| Exports | Netherlands 528, Japan 392, United States 842, Republic of Korea 410 | World and every destination | 32 |
+| Imports | China 156 | World and every origin | 8 |
 
-The analytical business grain is **reporter × partner × year × export flow × HS6**. The actual returned HS revision is retained; the full source grain also includes type, frequency, secondary partner, customs procedure, mode of transport, and source-specific `mosCode`, all fixed by the request contract. The batch rejects duplicate business keys at publication. Multiple snapshots for the same selection are *versions*; the newest completed manifest is selected, not summed.
+A selection is one reporter, year, product and flow. Secondary partner, customs procedure and transport mode are fixed to their totals. The request leaves out `partnerCode`, so the source returns one World row and every partner row. Row counts must match a separate count-only request and stay below the 500-record preview cap. This is a selected panel, not a complete trade universe.
 
-## Classification and measures
+One row is one **reporter × partner × year × flow × HS6** record with its actual HS revision. Repeated downloads are versions: the newest complete snapshot is used and versions are never added.
 
-The URL's `HS` classification requests the source's as-reported HS series. It is a search mode, not a guarantee of one revision. This sample returned H5 for 2018–2021 and H6 for 2022–2024. The code `848620` should not be treated as a seamless time series across that break without an independent concordance check. Annual SQL emits null YoY growth at the break and labels charts by revision. Within a year, selected-exporter shares require both reporters and a common actual revision.
+## Classification and values
 
-`primaryValue` is a nominal current-USD customs trade value. It is nullable; missing is never filled with zero. Zero quantities with `qtyUnitCode=-1` are not zero machine shipments. Negative or nonfinite values fail source validation. The publication gate requires all 28 trade values non-null. Values are represented as source-like floating-point numbers, not accounting-grade decimals.
+- **HS revision:** the API is asked for data as reported. It returned H5 for 2018–2021 and H6 for 2022–2025. Growth is left empty across that break. The published [HS2022/HS2017 correlation table](https://www.customs.go.jp/roo/text/HS2022-HS2017.pdf) lists no change for 8486, which suggests a stable scope but is not treated as confirmation.
+- **Value:** `primaryValue` is a nominal current-USD customs value with no inflation adjustment. A missing value stays missing and blocks publication.
+- **Quantity:** `qtyUnitCode = -1` means that no usable unit exists. A zero there is not zero machines.
+- **Exports and imports:** exports are valued FOB and name the last known destination. China's imports are valued CIF and name the **country of origin**. `china_mirror.sql` compares the two sides; they are never added.
 
-World is already a Comtrade aggregate. China is a bilateral partner row and is never added to World. China exposure is China value divided by the matching reporter/year/product/flow/revision World value. All 14 pairs in this sample have matching revisions and China does not exceed World. The source flags show World rows as UNSD aggregates and not directly reported, while China rows are directly reported. These flags describe source processing, not independently verified accuracy.
+## Measures
 
-`share_of_selected_exporters` uses **Netherlands + Japan World values for the same year and HS6** as its denominator. It is not global market share or company market share. Partner concentration or HHI is omitted because only China is in the bilateral subset; calling that a full partner distribution would be misleading. Product mix is omitted because the defensible sample contains one HS6 code.
+- **Selected-exporter share:** the denominator is the sum of the configured exporters' World values. It is empty for a year in which an exporter is missing or HS revisions differ; observed values stay visible. Adding an exporter lowers everyone's share without any real change in trade. It is not a global or company market share.
+- **China share:** exports to China divided by the World value of the same reporter, year, product, flow and HS revision.
+- **Concentration (HHI):** the sum of squared destination shares, from 0 (spread out) to 1 (one destination), for selections that requested every partner. Unspecified areas count as one destination.
+- **Taiwan:** the source uses code 490, "Other Asia, nes", [for Taiwan](https://comtradewiki.azurewebsites.net/?p=284). The code can also hold Asian trade without a stated country.
 
-## Missingness, deduplication, provenance
+## Quality checks
 
-A missing configured selection is `not_collected`; a verified zero-row API response is `unavailable`; neither means zero trade. A selection is `observed` only after payload validation, a matching count-only response, a matching request, and a SHA-256 verified archive. The publication gate refuses non-observed selections. Source schema drift, selection mismatches, duplicate source grain, count disagreement, cap contact, malformed values, and failures remain explicit errors. No records are silently dropped or aggregated in Python.
+1. Every response body is archived before parsing, with its URL, parameters, time, HTTP status and SHA-256. Existing files are never overwritten.
+2. Validation rejects schema changes, wrong selections, invalid types, negative or nonfinite values, duplicate rows and count mismatches.
+3. Each configured selection is `observed`, `unavailable` (the source confirmed zero rows) or `not_collected`. None of these means zero trade.
+4. Publication requires every selection to be observed, no missing values or duplicates, no partner larger than World, and partner rows that add up to World.
 
-Each attempt's response body and metadata are archived before parsing. Metadata includes exact URL and parameters, HTTP status, UTC time, and SHA-256. Transport errors retain metadata without inventing a body. Completed manifests identify the chosen trade and count responses. Raw evidence is small enough for this repository and is committed. `data/published/` contains a compact, versioned Parquet fact table, coverage table, and quality report. Generated DuckDB databases in `data/processed/` are local; they can be rebuilt offline from raw snapshots. A hash detects changed bytes but is not a third-party authenticity signature.
+The last check tests completeness inside one source. It is not independent validation: no comparison with national statistics has been made. A hash detects changed bytes but is not proof of authenticity.
 
-## Interpretation limits
+## Limits of interpretation
 
-The preview and count checks establish completeness only for each narrow returned selection. They do not prove national reporting completeness, absence of confidentiality adjustments, or agreement with national statistical offices. No independent portal or national-source numeric reconciliation has been completed. 2024 data can be revised by the source after the archived download.
+- Customs values are not company revenue, unit shipments or installed capacity.
+- A rise in China's imports from Singapore or Malaysia points to production there. It is not evidence of rerouting.
+- The two sides can disagree. For 2025, Dutch records show falling exports to China while Chinese records show rising imports from the Netherlands.
+- `data/reference/export_controls.csv` lists the main equipment rules with their effective dates and sources, not every measure. Annual data cannot show that a rule caused a change.
+- 2025 values are recent and may be revised by the source.
 
-Exports are attributed to a reporting economy and partner in trade statistics. They are not sales of a particular manufacturer, company shipments, installed capacity, or corporate revenue. ASML, Applied Materials, and other financial statements use different entities, consolidation boundaries, periods, and measurement rules. Do not divide company revenue by these customs values or call the result market share.
+## Earlier versions
 
-The 2018–2019 trade-restriction period, 2020–2021 pandemic period, and 2022–2024 export-control period can be used as context. The charts are descriptive; they cannot attribute the changes to those events. No inflation adjustment or causal design is included.
-
-For source field definitions, product references, and pilot validation details, see [pilot methodology](pilot_methodology.md) and [pilot validation](pilot_validation.md).
+The project started as a one-selection pilot, which is kept in the Git history. The first published panel had 28 selections: the Netherlands and Japan, World and China, 2018–2024 (`config/mvp.json`). It can still be rebuilt from the raw archive.

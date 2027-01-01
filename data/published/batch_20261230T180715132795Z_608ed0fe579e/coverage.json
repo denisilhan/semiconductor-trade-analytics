@@ -1,0 +1,456 @@
+{
+  "scope": {
+    "panels": [
+      {
+        "flow": "X",
+        "years": [
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "reporters": [
+          528,
+          392,
+          842,
+          410
+        ],
+        "partners": "all",
+        "hs_codes": [
+          "848620"
+        ]
+      },
+      {
+        "flow": "M",
+        "years": [
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "reporters": [
+          156
+        ],
+        "partners": "all",
+        "hs_codes": [
+          "848620"
+        ]
+      }
+    ]
+  },
+  "expected_selections": 40,
+  "observed": 40,
+  "row_count": 1957,
+  "unavailable": 0,
+  "not_collected": 0,
+  "selections": [
+    {
+      "year": 2018,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 49,
+      "snapshot": "20261230T160400261242Z_f2f6e3b5381e"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 38,
+      "snapshot": "20261230T160408404702Z_0b300ff8908e"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 85,
+      "snapshot": "20261230T160416472565Z_316e0b5e2172"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 42,
+      "snapshot": "20261230T160426878317Z_be756e2ce585"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 53,
+      "snapshot": "20261230T160439052706Z_6d345242ae91"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 44,
+      "snapshot": "20261230T160446472776Z_8f14c163d7bd"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 77,
+      "snapshot": "20261230T160459486297Z_181cd5f0f079"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 43,
+      "snapshot": "20261230T160509864498Z_7f94db76946a"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 51,
+      "snapshot": "20261230T160523335681Z_3a2de07ab17d"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 41,
+      "snapshot": "20261230T160531857461Z_04560aae4793"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 75,
+      "snapshot": "20261230T160540191600Z_48b7d25d05b8"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 42,
+      "snapshot": "20261230T160551806994Z_ec464ad0f2f5"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 54,
+      "snapshot": "20261230T160602992115Z_0b015cafc078"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 39,
+      "snapshot": "20261230T160611093605Z_cf58800a318f"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 77,
+      "snapshot": "20261230T160621144719Z_bc9aa8f3a77b"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 40,
+      "snapshot": "20261230T160635859305Z_e14da03ec5e8"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 55,
+      "snapshot": "20261230T160643115329Z_6b0e01f3e675"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 40,
+      "snapshot": "20261230T160655241629Z_e52740654728"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 84,
+      "snapshot": "20261230T160702684881Z_b38d62eebed1"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 40,
+      "snapshot": "20261230T160710163986Z_6ebe7a2fba29"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 53,
+      "snapshot": "20261230T160721364312Z_9692219ed732"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 37,
+      "snapshot": "20261230T160730020395Z_2e575f6b2fba"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 83,
+      "snapshot": "20261230T160736699002Z_2c8171bfb317"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 40,
+      "snapshot": "20261230T160744569541Z_d527ee8b5f1f"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 48,
+      "snapshot": "20261230T160753479710Z_15dd7ac8bc63"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 38,
+      "snapshot": "20261230T160807145839Z_53647a90c641"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 80,
+      "snapshot": "20261230T160816983760Z_a1d54c79358b"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 51,
+      "snapshot": "20261230T160825242284Z_0600ab8a93dd"
+    },
+    {
+      "year": 2025,
+      "reporter_code": 528,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 49,
+      "snapshot": "20261230T160837438153Z_6a3fc62ab29f"
+    },
+    {
+      "year": 2025,
+      "reporter_code": 392,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 38,
+      "snapshot": "20261230T160845757249Z_6eea0192c91f"
+    },
+    {
+      "year": 2025,
+      "reporter_code": 842,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 71,
+      "snapshot": "20261230T160856477541Z_3acbcc432b59"
+    },
+    {
+      "year": 2025,
+      "reporter_code": 410,
+      "partner_code": null,
+      "flow_code": "X",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 37,
+      "snapshot": "20261230T160907832705Z_3942700bb3ad"
+    },
+    {
+      "year": 2018,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 45,
+      "snapshot": "20261230T180621360505Z_409ec9fbd862"
+    },
+    {
+      "year": 2019,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 32,
+      "snapshot": "20261230T180627950901Z_7dc8ecaf677c"
+    },
+    {
+      "year": 2020,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 39,
+      "snapshot": "20261230T180634855795Z_84be515a2b5d"
+    },
+    {
+      "year": 2021,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 29,
+      "snapshot": "20261230T180641965613Z_b62bb6468af8"
+    },
+    {
+      "year": 2022,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 29,
+      "snapshot": "20261230T180650394389Z_3391b4d3bd11"
+    },
+    {
+      "year": 2023,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 29,
+      "snapshot": "20261230T180657603959Z_d74ebe486215"
+    },
+    {
+      "year": 2024,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 28,
+      "snapshot": "20261230T180704912390Z_5d6602be3406"
+    },
+    {
+      "year": 2025,
+      "reporter_code": 156,
+      "partner_code": null,
+      "flow_code": "M",
+      "hs_code": "848620",
+      "status": "observed",
+      "row_count": 32,
+      "snapshot": "20261230T180711336961Z_05c473ddcdf7"
+    }
+  ]
+}

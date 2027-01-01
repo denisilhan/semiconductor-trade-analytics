@@ -11,6 +11,7 @@ import pyarrow.parquet as pq
 import pytest
 import requests
 
+from semiconductor_intelligence.batch import archive_index, build, load_scope
 from semiconductor_intelligence.comtrade import (
     PipelineError,
     Query,
@@ -19,8 +20,11 @@ from semiconductor_intelligence.comtrade import (
     retry_delay,
     write_json,
 )
-from semiconductor_intelligence.pipeline import read_archived, replay, run
+from semiconductor_intelligence.pipeline import read_archived
+from semiconductor_intelligence.publication import publish
 from semiconductor_intelligence.validation import BOOLS, INTS, SCHEMA, validate
+
+SQL = Path(__file__).resolve().parents[1] / "sql"
 
 
 @pytest.fixture
@@ -224,40 +228,38 @@ def test_retry_budget():
         retry_delay("120", 1)
 
 
-def test_run_and_offline_replay_without_double_counting(tmp_path, payload, monkeypatch):
-    (tmp_path / "sql").mkdir()
-    source_sql = Path(__file__).resolve().parents[1] / "sql/pilot_summary.sql"
-    (tmp_path / "sql/pilot_summary.sql").write_bytes(source_sql.read_bytes())
-    config = tmp_path / "pilot.json"
-    config.write_text("{}", encoding="utf-8")
+def write_scope(root, reporters):
+    path = root / "scope.json"
+    panel = {"years": [2024], "reporters": reporters, "partners": [0], "hs_codes": ["848620"]}
+    path.write_text(json.dumps(panel), encoding="utf-8")
+    return path
+
+
+def test_offline_rebuild_is_identical_and_never_double_counts(tmp_path, payload, monkeypatch):
+    scope = write_scope(tmp_path, [528])
     session = client(response(payload), response(count_payload()))
     monkeypatch.setattr(requests, "Session", lambda: session)
-    first = run(config, root=tmp_path)
+    first = build(scope, root=tmp_path, max_new=1)
     raw = next((tmp_path / "data/raw").iterdir())
     before = {p.name: p.read_bytes() for p in raw.iterdir()}
-    monkeypatch.setattr(requests, "Session", lambda: pytest.fail("Replay must be offline"))
-    second = replay(raw, root=tmp_path)
+    monkeypatch.setattr(requests, "Session", lambda: pytest.fail("Rebuild must be offline"))
+    second = build(scope, root=tmp_path, max_new=1)
     assert first != second
     assert before == {p.name: p.read_bytes() for p in raw.iterdir()}
-    for output in (first, second):
-        table = pq.read_table(output / "trade.parquet")
-        assert table.select(SCHEMA.names).to_pylist() == payload["data"]
-        with duckdb.connect(str(output / "pilot.duckdb"), read_only=True) as con:
-            assert con.execute("SELECT count(*), sum(primaryValue) FROM trade").fetchone() == (
-                1,
-                123.5,
-            )
+    tables = [pq.read_table(output / "fact_trade.parquet") for output in (first, second)]
+    assert tables[0].equals(tables[1])
+    assert tables[0]["primaryValue"].to_pylist() == [123.5]
 
 
-def test_invalid_run_retains_raw_but_produces_no_table(tmp_path, monkeypatch, payload):
+def test_invalid_response_is_archived_but_produces_no_table(tmp_path, monkeypatch, payload):
     payload["data"][0]["reporterCode"] = 156
-    config = tmp_path / "pilot.json"
-    config.write_text("{}", encoding="utf-8")
     session = client(response(payload), response(count_payload()))
     monkeypatch.setattr(requests, "Session", lambda: session)
     with pytest.raises(PipelineError):
-        run(config, root=tmp_path)
-    assert list((tmp_path / "data/raw").glob("*/failure.json"))
+        build(write_scope(tmp_path, [528]), root=tmp_path, max_new=1)
+    raw = next((tmp_path / "data/raw").iterdir())
+    assert (raw / "failure.json").is_file()
+    assert (raw / "trade_attempt_1.body").is_file()
     assert not list(tmp_path.glob("data/processed/**/*.parquet"))
 
 
@@ -281,34 +283,15 @@ def test_malformed_config_stops_before_network(tmp_path, config_text, monkeypatc
     config = tmp_path / "config.json"
     config.write_text(config_text, encoding="utf-8")
     monkeypatch.setattr(requests, "Session", lambda: pytest.fail("No network for invalid config"))
-    with pytest.raises(PipelineError, match="Configuration"):
-        run(config, root=tmp_path)
+    with pytest.raises(PipelineError, match="Batch config"):
+        build(config, root=tmp_path, max_new=1)
 
 
 def test_batch_reuses_snapshots_and_suppresses_incomplete_share(tmp_path, payload, monkeypatch):
-    from semiconductor_intelligence.batch import build
-    from semiconductor_intelligence.publication import publish
-
-    (tmp_path / "sql").mkdir()
-    source_sql = Path(__file__).resolve().parents[1] / "sql/pilot_summary.sql"
-    (tmp_path / "sql/pilot_summary.sql").write_bytes(source_sql.read_bytes())
-    scope = tmp_path / "scope.json"
-    scope.write_text(
-        json.dumps(
-            {
-                "years": [2024],
-                "reporters": [528, 392],
-                "partners": [0],
-                "hs_codes": ["848620"],
-            }
-        ),
-        encoding="utf-8",
-    )
-    config = tmp_path / "query.json"
-    config.write_text("{}", encoding="utf-8")
+    scope = write_scope(tmp_path, [528, 392])
     session = client(response(payload), response(count_payload()))
     monkeypatch.setattr(requests, "Session", lambda: session)
-    run(config, root=tmp_path)
+    build(scope, root=tmp_path, max_new=1)
     monkeypatch.setattr(requests, "Session", lambda: pytest.fail("Archive reuse must be offline"))
     partial = build(scope, root=tmp_path)
     coverage = json.loads((partial / "coverage.json").read_text(encoding="utf-8"))
@@ -316,17 +299,17 @@ def test_batch_reuses_snapshots_and_suppresses_incomplete_share(tmp_path, payloa
         publish(partial, root=tmp_path)
     assert (coverage["observed"], coverage["not_collected"]) == (1, 1)
     with duckdb.connect(str(partial / "analysis.duckdb"), read_only=True) as con:
-        sql = (Path(__file__).resolve().parents[1] / "sql/annual_world.sql").read_text()
-        assert con.execute(sql).fetchall() == []
+        sql = (SQL / "annual_world.sql").read_text()
+        rows = con.execute(sql).fetchall()
+        assert [(row[1], row[5], row[6]) for row in rows] == [(528, 123.5, None)]
 
     japan = deepcopy(payload)
     japan["data"][0]["reporterCode"] = 392
     japan["data"][0]["reporterDesc"] = "Japan"
     japan["data"][0]["reporterISO"] = "JPN"
-    config.write_text('{"reporter_code": 392}', encoding="utf-8")
     session = client(response(japan), response(count_payload()))
     monkeypatch.setattr(requests, "Session", lambda: session)
-    run(config, root=tmp_path)
+    build(scope, root=tmp_path, max_new=1)
     monkeypatch.setattr(requests, "Session", lambda: pytest.fail("Archive reuse must be offline"))
     complete = build(scope, root=tmp_path)
     published = publish(complete, root=tmp_path)
@@ -336,3 +319,171 @@ def test_batch_reuses_snapshots_and_suppresses_incomplete_share(tmp_path, payloa
         assert len(shares) == 2
         assert sum(row[6] for row in shares) == pytest.approx(1.0)
         assert con.execute("SELECT count(*) FROM fact_trade").fetchone()[0] == 2
+
+
+ALL = Query(partner_code=None)
+
+
+@pytest.fixture
+def partner_payload(payload):
+    """World 100 = China 60 + code 490 30 + Korea 10."""
+    world = payload["data"][0]
+    world.update(
+        primaryValue=100.0, fobvalue=100.0, reporterDesc="Netherlands", partnerDesc="World"
+    )
+    rows = [world]
+    for code, name, value in [
+        (156, "China", 60.0),
+        (490, "Other Asia, nes", 30.0),
+        (410, "Rep. of Korea", 10.0),
+    ]:
+        rows.append(
+            {
+                **world,
+                "partnerCode": code,
+                "partnerDesc": name,
+                "primaryValue": value,
+                "fobvalue": value,
+                "isReported": True,
+                "isAggregate": False,
+            }
+        )
+    return {"count": 4, "data": rows, "error": ""}
+
+
+def test_all_partner_request_only_drops_the_partner_filter():
+    single, every = Query().params(), ALL.params()
+    assert single.pop("partnerCode") == "0"
+    assert every == single
+
+
+def test_all_partner_selection_keeps_every_row(partner_payload):
+    table, _ = validate(partner_payload, ALL, count_payload(4))
+    assert table["partnerCode"].to_pylist() == [0, 156, 490, 410]
+    with pytest.raises(PipelineError):
+        validate(partner_payload, Query(), count_payload(4))
+
+
+@pytest.mark.parametrize("problem", ["no_world", "only_world", "mixed_revision", "duplicate"])
+def test_all_partner_selection_rejects_unusable_rows(partner_payload, problem):
+    rows = partner_payload["data"]
+    if problem == "no_world":
+        rows.pop(0)
+    elif problem == "only_world":
+        del rows[1:]
+    elif problem == "mixed_revision":
+        rows[1]["classificationCode"] = "H5"
+    else:
+        rows.append(deepcopy(rows[1]))
+    partner_payload["count"] = len(rows)
+    with pytest.raises(PipelineError):
+        validate(partner_payload, ALL, count_payload(len(rows)))
+
+
+def build_all_partner_batch(root, payload, monkeypatch):
+    scope = root / "panel.json"
+    scope.write_text(
+        json.dumps(
+            {"years": [2024], "reporters": [528], "partners": "all", "hs_codes": ["848620"]}
+        ),
+        encoding="utf-8",
+    )
+    session = client(response(payload), response(count_payload(len(payload["data"]))))
+    monkeypatch.setattr(requests, "Session", lambda: session)
+    return build(scope, root=root, max_new=1)
+
+
+def test_all_partner_batch_publishes_flows_and_concentration(
+    tmp_path, partner_payload, monkeypatch
+):
+    batch = build_all_partner_batch(tmp_path, partner_payload, monkeypatch)
+    published = publish(batch, root=tmp_path)
+    report = json.loads((published / "quality_report.json").read_text(encoding="utf-8"))
+    assert (report["selection_count"], report["row_count"]) == (1, 4)
+    assert report["max_partner_sum_gap"] == pytest.approx(0)
+
+    with duckdb.connect(str(batch / "analysis.duckdb"), read_only=True) as con:
+        flows = con.execute((SQL / "partner_flows.sql").read_text()).fetchdf()
+        hhi = con.execute((SQL / "partner_concentration.sql").read_text()).fetchdf()
+        annual = con.execute((SQL / "annual_world.sql").read_text()).fetchdf()
+    assert flows["partner"].tolist() == ["China", "Taiwan (Other Asia, nes)", "Rep. of Korea"]
+    assert flows["share_of_exporter_world"].tolist() == pytest.approx([0.6, 0.3, 0.1])
+    assert hhi["partner_hhi"].tolist() == pytest.approx([0.46])
+    assert annual["trade_value_usd"].tolist() == [100.0]
+
+
+def test_publication_blocks_partners_that_do_not_add_up(tmp_path, partner_payload, monkeypatch):
+    partner_payload["data"][3]["primaryValue"] = 5.0
+    batch = build_all_partner_batch(tmp_path, partner_payload, monkeypatch)
+    with pytest.raises(PipelineError, match="quality gate"):
+        publish(batch, root=tmp_path)
+    assert not (tmp_path / "data/published").exists()
+
+
+def test_missing_exporter_blanks_shares_for_that_year_only():
+    sql = (SQL / "annual_world.sql").read_text()
+    with duckdb.connect() as con:
+        con.execute("""
+            CREATE TABLE fact_trade AS
+            SELECT y AS refYear, r AS reporterCode, 'R' || r AS reporterDesc, 0 AS partnerCode,
+                   'X' AS flowCode, '848620' AS cmdCode, 'H6' AS classificationCode,
+                   100.0 AS primaryValue, false AS isReported, true AS isAggregate
+            FROM (VALUES (2023, 1), (2023, 2), (2023, 3), (2024, 1), (2024, 2)) t(y, r)
+        """)
+        con.execute("""
+            CREATE TABLE selection_coverage AS
+            SELECT '848620' AS hs_code, 'X' AS flow_code, r AS reporter_code
+            FROM (VALUES (1), (2), (3)) t(r)
+        """)
+        rows = con.execute(sql).fetchdf()
+    assert rows.groupby("year").size().to_dict() == {2023: 3, 2024: 2}
+    assert rows.loc[rows["year"] == 2023, "share_of_selected_exporters"].notna().all()
+    assert rows.loc[rows["year"] == 2024, "share_of_selected_exporters"].isna().all()
+    assert (rows.loc[rows["year"] == 2024, "yoy_growth_same_revision"] == 0).all()
+
+
+def test_exports_and_imports_stay_separate(tmp_path, partner_payload, monkeypatch):
+    imports = deepcopy(partner_payload)
+    for row, code, value in zip(imports["data"], [0, 528, 702, 410], [80, 66, 9, 5], strict=True):
+        row.update(
+            reporterCode=156, flowCode="M", partnerCode=code, primaryValue=value, cifvalue=value
+        )
+    panel = {"years": [2024], "partners": "all", "hs_codes": ["848620"]}
+    scope = tmp_path / "panel.json"
+    panels = [{**panel, "reporters": [528]}, {**panel, "reporters": [156], "flow": "M"}]
+    scope.write_text(json.dumps({"panels": panels}), encoding="utf-8")
+    session = client(
+        response(partner_payload),
+        response(count_payload(4)),
+        response(imports),
+        response(count_payload(4)),
+    )
+    monkeypatch.setattr(requests, "Session", lambda: session)
+    batch = build(scope, root=tmp_path, max_new=2, pause=0)
+    publish(batch, root=tmp_path)
+
+    with duckdb.connect(str(batch / "analysis.duckdb"), read_only=True) as con:
+        frames = {
+            name: con.execute((SQL / f"{name}.sql").read_text()).fetchdf()
+            for name in ("annual_world", "partner_flows", "china_imports", "china_mirror")
+        }
+    assert frames["annual_world"]["share_of_selected_exporters"].tolist() == [1.0]
+    assert set(frames["partner_flows"]["reporter_code"]) == {528}
+    assert frames["china_imports"]["import_value_usd"].sum() == 80
+    assert frames["china_mirror"]["china_to_exporter_ratio"].tolist() == pytest.approx([1.1])
+
+
+def test_scope_rejects_a_selection_requested_twice(tmp_path):
+    panel = {"years": [2024], "reporters": [528], "partners": "all", "hs_codes": ["848620"]}
+    scope = tmp_path / "panel.json"
+    scope.write_text(json.dumps({"panels": [panel, panel]}), encoding="utf-8")
+    with pytest.raises(PipelineError, match="twice"):
+        load_scope(scope)
+
+
+def test_failed_snapshot_is_never_reused(tmp_path, partner_payload, monkeypatch):
+    build_all_partner_batch(tmp_path, partner_payload, monkeypatch)
+    raw = next((tmp_path / "data/raw").iterdir())
+    assert len(archive_index(tmp_path)) == 1
+    write_json(raw / "failure.json", {"error": "failed later"})
+    assert archive_index(tmp_path) == {}

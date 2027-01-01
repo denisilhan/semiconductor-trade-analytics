@@ -1,10 +1,11 @@
-"""Incremental, offline-replayable batch model for bounded Comtrade selections."""
+"""Build one dataset from many Comtrade selections, reusing archived responses first."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import time
+from collections import Counter
 from dataclasses import asdict
 from itertools import product
 from pathlib import Path
@@ -13,9 +14,23 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from .comtrade import PipelineError, Query, fetch, new_run_id, write_json
-from .pipeline import ROOT, read_archived
+from .comtrade import PipelineError, Query, new_run_id, write_json
+from .pipeline import ROOT, fetch_selection, read_selection, write_manifest
 from .validation import validate
+
+# Explicit types: partner_code is NULL (every partner requested) in an all-partner panel.
+COVERAGE_SCHEMA = pa.schema(
+    [
+        ("year", pa.int64()),
+        ("reporter_code", pa.int64()),
+        ("partner_code", pa.int64()),
+        ("flow_code", pa.string()),
+        ("hs_code", pa.string()),
+        ("status", pa.string()),
+        ("row_count", pa.int64()),
+        ("snapshot", pa.string()),
+    ]
+)
 
 FACT_COLUMNS = [
     "refYear",
@@ -42,27 +57,57 @@ FACT_COLUMNS = [
 ]
 
 
-def load_scope(path):
-    scope = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+def panel_queries(panel):
     required = {"years", "reporters", "partners", "hs_codes"}
-    if not isinstance(scope, dict) or set(scope) != required:
-        raise PipelineError(f"Batch config needs exactly {sorted(required)}")
+    if not isinstance(panel, dict) or set(panel) - {"flow"} != required:
+        raise PipelineError(f"Batch config needs {sorted(required)} and optionally flow")
     for name in required:
-        values = scope[name]
+        values = panel[name]
+        if name == "partners" and values == "all":
+            continue
         if not isinstance(values, list) or not values or len(values) != len(set(values)):
             raise PipelineError(f"{name} must be a nonempty list without duplicates")
-    queries = [
-        Query(year=year, reporter_code=reporter, partner_code=partner, commodity_code=code)
+    partners = [None] if panel["partners"] == "all" else panel["partners"]
+    return [
+        Query(
+            year=year,
+            reporter_code=reporter,
+            partner_code=partner,
+            commodity_code=code,
+            flow_code=panel.get("flow", "X"),
+        )
         for year, reporter, partner, code in product(
-            scope["years"], scope["reporters"], scope["partners"], scope["hs_codes"]
+            panel["years"], panel["reporters"], partners, panel["hs_codes"]
         )
         if reporter != partner
     ]
+
+
+def load_scope(path):
+    """Read one panel, or several under "panels" (for example exports and imports)."""
+    try:
+        scope = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise PipelineError(f"Batch config is not valid JSON: {exc}") from exc
+    panels = [scope]
+    if isinstance(scope, dict) and "panels" in scope:
+        panels = scope["panels"]
+        if set(scope) != {"panels"} or not isinstance(panels, list) or not panels:
+            raise PipelineError("panels must be a nonempty list and the only top-level key")
+    queries = [query for panel in panels for query in panel_queries(panel)]
+    if len({selection_key(query) for query in queries}) != len(queries):
+        raise PipelineError("Panels must not request the same selection twice")
     return scope, queries
 
 
 def selection_key(query):
-    return query.year, query.reporter_code, query.partner_code, query.commodity_code
+    return (
+        query.year,
+        query.reporter_code,
+        query.partner_code,
+        query.commodity_code,
+        query.flow_code,
+    )
 
 
 def archive_index(root):
@@ -72,6 +117,8 @@ def archive_index(root):
         request = directory / "request.json"
         if not (directory / "manifest.json").is_file() or not request.is_file():
             continue
+        if (directory / "failure.json").is_file():
+            continue  # An older run could fail after its manifest was written.
         try:
             query = Query(**json.loads(request.read_text(encoding="utf-8")))
         except (ValueError, TypeError) as exc:
@@ -80,22 +127,20 @@ def archive_index(root):
     return index
 
 
-def inspect_archive(directory, query):
-    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
-    payload, trade_meta = read_archived(directory, manifest["trade_metadata"])
-    count_payload, count_meta = read_archived(directory, manifest["count_metadata"])
-    for metadata, count_only in ((trade_meta, False), (count_meta, True)):
-        if (
-            metadata["params"] != query.params(count_only=count_only)
-            or metadata["endpoint"] != query.endpoint
-        ):
-            raise PipelineError(f"Archived selection mismatch: {directory}")
+def check_selection(payload, query, count_payload):
+    """Return validated rows, or None when the source confirms that it has none."""
     if payload.get("count") == 0 and payload.get("data") == []:
         if count_payload.get("count") != 0:
-            raise PipelineError(f"Zero-row count disagreement: {directory}")
-        return None, "unavailable", trade_meta
+            raise PipelineError("Zero-row count disagreement")
+        return None
     table, _ = validate(payload, query, count_payload)
-    return table, "observed", trade_meta
+    return table
+
+
+def inspect_archive(directory, query):
+    payload, count_payload, metadata = read_selection(directory, query)
+    table = check_selection(payload, query, count_payload)
+    return table, "unavailable" if table is None else "observed", metadata
 
 
 def collect_one(query, root):
@@ -103,24 +148,38 @@ def collect_one(query, root):
     directory.mkdir(parents=True)
     write_json(directory / "request.json", asdict(query))
     try:
-        payload, trade_meta = fetch(query, directory, "trade")
-        count_payload, count_meta = fetch(query, directory, "count", count_only=True)
-        if payload.get("count") == 0 and payload.get("data") == []:
-            if count_payload.get("count") != 0:
-                raise PipelineError("Zero-row count disagreement")
-        else:
-            validate(payload, query, count_payload)
-        write_json(
-            directory / "manifest.json",
-            {
-                "trade_metadata": f"trade_attempt_{trade_meta['attempt']}.metadata.json",
-                "count_metadata": f"count_attempt_{count_meta['attempt']}.metadata.json",
-            },
-        )
+        payload, count_payload, trade_meta, count_meta = fetch_selection(query, directory)
+        check_selection(payload, query, count_payload)
+        write_manifest(directory, trade_meta, count_meta)
         return directory
     except Exception as exc:
         write_json(directory / "failure.json", {"error": str(exc)})
         raise
+
+
+def write_tables(output, observed, coverage):
+    """Write both Parquet tables and a local DuckDB file for exploration."""
+    pq.write_table(pa.Table.from_pylist(observed), output / "fact_trade.parquet")
+    pq.write_table(
+        pa.Table.from_pylist(coverage, COVERAGE_SCHEMA), output / "selection_coverage.parquet"
+    )
+    with duckdb.connect(str(output / "analysis.duckdb")) as con:
+        for table in ("fact_trade", "selection_coverage"):
+            con.execute(
+                f"CREATE TABLE {table} AS SELECT * FROM read_parquet(?)",
+                [str(output / f"{table}.parquet")],
+            )
+        con.execute(
+            "CREATE VIEW dim_country AS "
+            "SELECT DISTINCT reporterCode AS country_code, reporterDesc AS country_name "
+            "FROM fact_trade "
+            "UNION SELECT DISTINCT partnerCode, partnerDesc FROM fact_trade"
+        )
+        con.execute(
+            "CREATE VIEW dim_product AS "
+            "SELECT DISTINCT cmdCode AS hs_code, cmdDesc AS description FROM fact_trade"
+        )
+        con.execute("CREATE VIEW dim_time AS SELECT DISTINCT refYear AS year FROM fact_trade")
 
 
 def build(config, *, root=ROOT, max_new=0, pause=2.0):
@@ -138,27 +197,31 @@ def build(config, *, root=ROOT, max_new=0, pause=2.0):
                 time.sleep(pause)
             directory = collect_one(query, root)
             new_count += 1
-        status = "not_collected"
+        status, row_count = "not_collected", 0
         if directory is not None:
             table, status, metadata = inspect_archive(directory, query)
             if table is not None:
-                row = table.select(FACT_COLUMNS).to_pylist()[0]
-                row.update(
-                    source_snapshot=directory.name,
-                    source_sha256=metadata["sha256"],
-                    downloaded_at_utc=metadata["downloaded_at_utc"],
-                )
-                observed.append(row)
+                row_count = table.num_rows
+                for row in table.select(FACT_COLUMNS).to_pylist():
+                    row.update(
+                        source_snapshot=directory.name,
+                        source_sha256=metadata["sha256"],
+                        downloaded_at_utc=metadata["downloaded_at_utc"],
+                    )
+                    observed.append(row)
         coverage.append(
             {
                 "year": query.year,
                 "reporter_code": query.reporter_code,
                 "partner_code": query.partner_code,
+                "flow_code": query.flow_code,
                 "hs_code": query.commodity_code,
                 "status": status,
+                "row_count": row_count,
                 "snapshot": directory.name if directory else None,
             }
         )
+    statuses = Counter(row["status"] for row in coverage)
     output = Path(root) / "data/processed" / ("batch_" + new_run_id())
     output.mkdir(parents=True)
     write_json(
@@ -166,35 +229,15 @@ def build(config, *, root=ROOT, max_new=0, pause=2.0):
         {
             "scope": scope,
             "expected_selections": len(queries),
-            "observed": len(observed),
-            "unavailable": sum(row["status"] == "unavailable" for row in coverage),
-            "not_collected": sum(row["status"] == "not_collected" for row in coverage),
+            "observed": statuses["observed"],
+            "row_count": len(observed),
+            "unavailable": statuses["unavailable"],
+            "not_collected": statuses["not_collected"],
             "selections": coverage,
         },
     )
     if observed:
-        pq.write_table(pa.Table.from_pylist(observed), output / "fact_trade.parquet")
-        pq.write_table(pa.Table.from_pylist(coverage), output / "selection_coverage.parquet")
-        with duckdb.connect(str(output / "analysis.duckdb")) as con:
-            con.execute(
-                "CREATE TABLE fact_trade AS SELECT * FROM read_parquet(?)",
-                [str(output / "fact_trade.parquet")],
-            )
-            con.execute(
-                "CREATE TABLE selection_coverage AS SELECT * FROM read_parquet(?)",
-                [str(output / "selection_coverage.parquet")],
-            )
-            con.execute(
-                "CREATE VIEW dim_country AS "
-                "SELECT DISTINCT reporterCode AS country_code, reporterDesc AS country_name "
-                "FROM fact_trade "
-                "UNION SELECT DISTINCT partnerCode, partnerDesc FROM fact_trade"
-            )
-            con.execute(
-                "CREATE VIEW dim_product AS "
-                "SELECT DISTINCT cmdCode AS hs_code, cmdDesc AS description FROM fact_trade"
-            )
-            con.execute("CREATE VIEW dim_time AS SELECT DISTINCT refYear AS year FROM fact_trade")
+        write_tables(output, observed, coverage)
     return output
 
 

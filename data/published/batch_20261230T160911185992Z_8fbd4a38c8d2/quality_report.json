@@ -1,0 +1,27 @@
+{
+  "selection_count": 32,
+  "row_count": 1694,
+  "null_trade_values": 0,
+  "duplicate_business_grain": 0,
+  "unmatched_or_inconsistent_bilateral_rows": 0,
+  "max_partner_sum_gap": 4.2721381987576024e-13,
+  "bilateral_rows_not_directly_reported": 0,
+  "revision_by_year": {
+    "2018": "H5",
+    "2019": "H5",
+    "2020": "H5",
+    "2021": "H5",
+    "2022": "H6",
+    "2023": "H6",
+    "2024": "H6",
+    "2025": "H6"
+  },
+  "limitations": [
+    "Selected exporters (Japan, Netherlands, Rep. of Korea, USA) and HS 848620 only; no global market-share claim",
+    "Year-on-year growth is left empty wherever the HS revision changes",
+    "World is an UNSD aggregate and is never added to partner rows",
+    "Trade with Taiwan is published as 'Other Asia, nes', which can also hold Asian trade without a stated country",
+    "Current USD trade values are not corporate revenue or unit shipments",
+    "No independent national-source numeric reconciliation"
+  ]
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chipmaking Equipment Trade</title>
+<meta name="claude:search" content="Interactive data story in English: where do the machines that make chips go? A matte grey 3D globe shows exports from the Netherlands, Japan, the United States and South Korea, 2018–2025, and China's own imports. Starts with what the machines are and where the data comes from, then the globe turns as you scroll. Drag it or click a country at any point; the last part lets you explore every year. 3D globe, trade routes, scrollytelling, presentation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="stage">
+  <div class="sky" id="sky">
+    <canvas id="globe" role="img" aria-label="3D globe with trade routes. The same data is in the lists and the table on this page."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="scrim"></div>
+    <div class="veil"></div>
+    <p class="where" id="where"></p>
+    <p class="hint">Drag the globe to turn it. Click a country for its numbers.</p>
+    <aside class="card" id="card" aria-live="polite" hidden></aside>
+  </div>
+
+  <div class="flow">
+    <section class="hero" data-slide="hero">
+      <h1>Where do the machines that make chips go?</h1>
+      <p>Everyone talks about chips. This project follows the machines that make them, because they hint at where future chips can be made.</p>
+      <p>China buys most of its machines from four countries: the Netherlands, Japan, the United States and South Korea. Is it now buying more from others?</p>
+    </section>
+
+    <section class="wide" data-slide="about"><div>
+      <h2>Every chip starts as a bare silicon wafer</h2>
+      <p class="lead">Chip factories, called fabs, build circuits on it with four main kinds of work, repeated many times. The machines that do this are what this page tracks. The finished chips end up in phones, cars and data centres.</p>
+      <ol class="process">
+        <li>
+          <svg viewBox="0 0 224 128" data-figure="deposit" aria-hidden="true"></svg>
+          <h3>Deposit</h3><p>Lay a very thin film over the wafer.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 224 128" data-figure="print" aria-hidden="true"></svg>
+          <h3>Print</h3><p>Project the circuit pattern with light. This is lithography.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 224 128" data-figure="etch" aria-hidden="true"></svg>
+          <h3>Etch</h3><p>Remove the film where the pattern says so.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 224 128" data-figure="dope" aria-hidden="true"></svg>
+          <h3>Dope</h3><p>Add atoms that change how the silicon conducts.</p>
+        </li>
+      </ol>
+      <p class="fine">In trade records these machines share one code, HS 848620: “machines and apparatus for the manufacture of semiconductor devices or of electronic integrated circuits”. Spare parts, chip packaging machines and display-making machines have other codes and are not counted.</p>
+    </div></section>
+
+    <section class="wide" data-slide="path"><div>
+      <h2>How a customs form becomes a line on the globe</h2>
+      <ol class="path">
+        <li><h3>Customs</h3><p>An exporter declares the product, its value and the destination.</p></li>
+        <li><h3>UN Comtrade</h3><p>Countries send their yearly totals to one United Nations database.</p></li>
+        <li><h3>Checks</h3><p>We keep the raw files and stop if the partner countries do not add up to the reported total.</p></li>
+        <li><h3>This page</h3><p><b id="rowCount">1,916</b> yearly country-to-country records, 2018 to 2025.</p></li>
+      </ol>
+      <h3 class="howto">How to read it</h3>
+      <ul class="legend">
+        <li><svg viewBox="0 0 96 28" aria-hidden="true"><path d="M4 20Q48-2 92 20" stroke="#d9dbde" stroke-width="1.5"/><path d="M4 26Q48 4 92 26" stroke="#d9dbde" stroke-width="6"/></svg><p>A thicker line means more dollars.</p></li>
+        <li><svg viewBox="0 0 96 28" aria-hidden="true"><defs><linearGradient id="trade"><stop offset=".3" stop-color="#2f9fd8"/><stop offset=".7" stop-color="#f0563f"/></linearGradient></defs><path d="M4 22Q48-4 92 22" stroke="url(#trade)" stroke-width="5"/></svg><p>Light runs from the seller (blue) to the buyer (red). Japan to China means China bought from Japan. Grey is for comparison.</p></li>
+        <li><svg viewBox="0 0 96 28" aria-hidden="true"><path d="M4 7h44" stroke="#63666c" stroke-width="5"/><path d="M4 18h80" stroke="#d9dbde" stroke-width="11"/></svg><p>Thin bar: the earlier year. Thick bar: the later year.</p></li>
+      </ul>
+    </div></section>
+
+    <section class="step" data-slide="who"><div>
+      <h2>Who sells and who buys</h2>
+      <div class="bars" data-bars="sell"></div>
+      <div class="bars" data-bars="buy"></div>
+      <p>South Korea, the United States and Japan are on both sides. The globe shows them by their larger side.</p>
+    </div></section>
+
+    <section class="step" data-slide="china"><div>
+      <h2>China sells these machines too, but buys far more</h2>
+      <div class="bars" data-bars="china"></div>
+      <p>So this story follows China as a buyer. Its own sales are not drawn on the globe.</p>
+    </div></section>
+
+    <section class="step" data-slide="y22"><div>
+      <h2>In 2022, Taiwan was the biggest buyer</h2>
+      <p class="big"><span data-num="exports * TWN 2022">16.9</span> <small>$ billion</small></p>
+      <div class="bars" data-bars="y22"></div>
+    </div></section>
+
+    <section class="step" data-slide="y24"><div>
+      <h2>China's share nearly doubled in two years</h2>
+      <p class="big"><span data-num="share CHN 2022">23%</span> → <span data-num="share CHN 2024">45%</span></p>
+      <div class="bars" data-bars="y24"></div>
+    </div></section>
+
+    <section class="step" data-slide="nl"><div>
+      <h2>Most of that jump came from the Netherlands</h2>
+      <p class="big"><span data-num="exports NLD CHN 2022">2.2</span> → <span data-num="exports NLD CHN 2024">9.7</span> <small>$ billion</small></p>
+      <div class="bars" data-bars="nl"></div>
+    </div></section>
+
+    <section class="step" data-slide="y25"><div>
+      <h2>In 2025, sales swung back to Taiwan</h2>
+      <p class="big"><span data-num="exports * TWN 2024">7.7</span> → <span data-num="exports * TWN 2025">14.1</span> <small>$ billion</small></p>
+      <div class="bars" data-bars="y25"></div>
+    </div></section>
+
+    <section class="step" data-slide="imp"><div>
+      <h2>Is China buying more from others? In 2025, yes</h2>
+      <p class="big"><span data-num="others 2024">9.5</span> → <span data-num="others 2025">12.7</span> <small>$ billion</small></p>
+      <div class="bars" data-bars="imp"></div>
+      <p>This is China's own record of where the machines were made. It does not say which company made them.</p>
+    </div></section>
+
+    <section class="step" data-slide="sea"><div>
+      <h2>Most of the extra came from Malaysia and Singapore</h2>
+      <p class="big"><span data-num="imports MYS 2024">1.6</span> → <span data-num="imports MYS 2025">3.4</span> <small>$ billion, Malaysia</small></p>
+      <div class="bars" data-bars="sea"></div>
+      <p>China records imports by the country where goods were made. So this points to production there. It does not show machines being rerouted.</p>
+    </div></section>
+
+    <section class="step explore" data-slide="explore"><div class="panel">
+      <h2>Explore the data</h2>
+      <div class="row">
+        <button id="play" type="button">Play</button>
+        <label for="year" class="sr">Year</label>
+        <input id="year" type="range" step="1">
+        <output id="yearOut" for="year"></output>
+      </div>
+      <div class="chips" id="flow" role="group" aria-label="Whose records">
+        <button type="button" data-flow="exports">Four sellers' exports</button>
+        <button type="button" data-flow="imports">China's imports</button>
+      </div>
+      <div class="chips" id="exporters" role="group" aria-label="Sellers"></div>
+      <p class="sum" id="sum" aria-live="polite"></p>
+      <div id="list"></div>
+      <div id="detail" hidden></div>
+      <div class="chips">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </div></section>
+  </div>
+</div>
+
+<section class="band" data-slide="years">
+  <h2>Total sales held up, the buyers changed</h2>
+  <p class="lead">Exports of the four sellers, $ billion. Since 2022 the yearly total has stayed between <span id="range">$49bn and $56bn</span>, while China's share moved between <b data-num="share CHN 2022">23%</b> and <b data-num="share CHN 2024">45%</b>.</p>
+  <div class="key" id="key"></div>
+  <div class="chart" id="chart"></div>
+  <p class="fine">The gap between 2021 and 2022 is deliberate. The product code moved to a new edition (HS 2017 to HS 2022), so the two periods should not be compared directly.</p>
+  <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="table"></table></div></details>
+</section>
+
+<section class="band" data-slide="rules">
+  <h2>What were sales to China doing when the rules arrived?</h2>
+  <p class="lead">Yearly exports to China, $ billion, next to each country's own rules on chipmaking equipment. Side by side does not mean cause and effect: yearly data cannot separate the months before a rule from the months after.</p>
+  <div class="columns" id="rules"></div>
+</section>
+
+<section class="band" data-slide="notes">
+  <h2>Before you quote these numbers</h2>
+  <dl class="columns">
+    <div><dt>Four sellers, not the whole world</dt><dd>Shares are of the combined exports of the Netherlands, Japan, the United States and South Korea. They are not global market shares.</dd></div>
+    <div><dt>Two records, never added</dt><dd>One machine can appear in both the sellers' exports and China's imports. The two do not match exactly either: for 2025 the Netherlands reports $<b data-num="exports NLD CHN 2025">8.3</b>bn sold to China, China reports $<b data-num="imports NLD 2025">9.8</b>bn bought from the Netherlands.</dd></div>
+    <div><dt>China's own sales</dt><dd>The $1.4bn for 2025 was read from UN Comtrade on 31 December 2026. It is a single extra figure and has not gone through this project's checks.</dd></div>
+    <div><dt>Taiwan*</dt><dd>The source calls this row “Other Asia, nes”. It can include other Asian trade with no country given.</dd></div>
+    <div><dt>The reason is open</dt><dd>The page shows what changed. It does not prove whether export rules or the investment cycle caused it.</dd></div>
+    <div><dt>No record is not zero</dt><dd>A route missing from the source is shown as “no record”. Values are in dollars of the day, and 2025 may still be revised.</dd></div>
+    <div><dt>Lines are not shipping routes</dt><dd>They join seller and buyer with a smooth curve. The path a ship or plane took is unknown.</dd></div>
+  </dl>
+  <p class="src">Data: <a href="https://comtrade.un.org/en">UN Comtrade</a>, HS 848620, yearly exports and China's imports, 2018–2025. Batch: <span id="batch"></span>. Product code: <a href="https://www.wcotradetools.org/en/harmonized-system/2022/en/168486">World Customs Organization</a>. Machine groups: <a href="https://hts.usitc.gov/reststop/getSectionNotes?doc=84">US tariff schedule, section XVI notes</a>. Borders: Natural Earth.</p>
+</section>
+</main>
+<script src="assets/trade.js"></script>
+<script src="assets/land.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="data.js"></script>
+<script src="globe.js"></script>
+<script src="scene.js"></script>
+<script src="explore.js"></script>
+<script src="figures.js"></script>
+<script src="charts.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
